@@ -114,24 +114,22 @@ public class MainViewDialogService : IDialogService
     /// Show open sample dialog
     /// </summary>
     /// <returns></returns>
-    public async Task<(string? path, string? sampleName)> ShowOpenSampleDialog() {
+    public async Task<string?> ShowOpenSampleDialog() {
         var topLevel = TopLevel.GetTopLevel((Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.MainWindow!);
 
         var files = await topLevel!.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Open Sample",
+            Title = "Open Fairlight File",
             AllowMultiple = false,
-            FileTypeFilter = new[] { FileTypes.WavFile }
+            FileTypeFilter = new[] { FileTypes.WavFile, FileTypes.VcFile, FileTypes.InFile, FileTypes.RsFile, FileTypes.SqFile, FileTypes.CoFile } // WAV, VC, IN, RS, SQ, CO
         });
 
         if (files.Count >= 1)
         {
-            SampleNameDialog snd = new SampleNameDialog();
-            await snd.ShowDialog((Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.MainWindow!);
-            if(!snd.IsCanceled) return (files[0].Path.AbsolutePath, snd.SampleName);
+            return files[0].Path.AbsolutePath;
         }
 
-        return (null, null);
+        return null;
     }
 
     /// <summary>
@@ -146,6 +144,19 @@ public class MainViewDialogService : IDialogService
             Title = "Save Sample",
             DefaultExtension = "wav",
             FileTypeChoices = new[] { FileTypes.WavFile, FileTypes.VcFile }
+        });
+
+        return file?.Path.AbsolutePath;
+    }
+
+    public async Task<string?> ShowSaveGenericDialog(string fileName) {
+        var topLevel = TopLevel.GetTopLevel((Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.MainWindow!);
+
+        var file = await topLevel!.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = "Save File",
+            DefaultExtension = Path.GetExtension(fileName),
+            FileTypeChoices = new[] { new FilePickerFileType(fileName) { Patterns = new[] { $"*{Path.GetExtension(fileName)}" } } }
         });
 
         return file?.Path.AbsolutePath;

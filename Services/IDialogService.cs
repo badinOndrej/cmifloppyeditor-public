@@ -13,8 +13,9 @@ public interface IDialogService
     Task<(string? path, bool overwrite)> ShowSaveImageDialog();
     Task ShowErrorDialog();
     Task ShowInvalidWavDialog();
-    Task<(string? path, string? sampleName)> ShowOpenSampleDialog();
+    Task<string?> ShowOpenSampleDialog();
     Task<string?> ShowSaveSampleDialog();
+    Task<string?> ShowSaveGenericDialog(string fileName);
     Task<string?> ShowSampleNameDialog();
     Task<string?> ShowSaveImdDialog();
     Task<string?> ShowSaveMfiDialog();

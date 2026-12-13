@@ -53,4 +53,36 @@ public static class FileTypes {
     {
         Patterns = new[] { "*.vc" },
     };
+
+    /// <summary>
+    /// File type for IN files.
+    /// </summary>
+    public static FilePickerFileType InFile { get; } = new("Instrument files")
+    {
+        Patterns = new[] { "*.in" },
+    };
+
+    /// <summary>
+    /// File type for RS files.
+    /// </summary>
+    public static FilePickerFileType RsFile { get; } = new("Page R files")
+    {
+        Patterns = new[] { "*.rs" },
+    };
+
+    /// <summary>
+    /// File type for SQ files.
+    /// </summary>
+    public static FilePickerFileType SqFile { get; } = new("Sequencer files")
+    {
+        Patterns = new[] { "*.sq" },
+    };
+
+    /// <summary>
+    /// File type for CO files.
+    /// </summary>
+    public static FilePickerFileType CoFile { get; } = new("Voice control files")
+    {
+        Patterns = new[] { "*.co" },
+    };
 }

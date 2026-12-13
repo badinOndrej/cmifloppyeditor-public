@@ -3,29 +3,75 @@
         xmlns:vm="using:cmifloppy_linux.ViewModels"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="500" d:DesignHeight="450"
-        Width="550" Height="450"
+        mc:Ignorable="d" d:DesignWidth="640" d:DesignHeight="500"
+        Width="720" Height="560" MinWidth="620" MinHeight="480"
         x:Class="cmifloppy_linux.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Icon="/Assets/Floppy8Inch.ico"
+        Background="#151A16"
+        Foreground="#ECE6D4"
         Title="CMI2X FLOPPY EDITOR">
 
     <Window.Styles>
-        <Style Selector="Grid > StackPanel">
-            <Setter Property="Margin" Value="2" />
+        <Style Selector="Menu">
+            <Setter Property="Background" Value="#202820" />
+            <Setter Property="Foreground" Value="#ECE6D4" />
         </Style>
-        <Style Selector="Grid > Border">
-            <Setter Property="Margin" Value="2" />
+        <Style Selector="MenuItem">
+            <Setter Property="Padding" Value="12,0" />
+            <Setter Property="MinHeight" Value="40" />
         </Style>
-        <Style Selector="Grid > Button">
-            <Setter Property="Margin" Value="2" />
+        <Style Selector="Button">
+            <Setter Property="Background" Value="#35443A" />
+            <Setter Property="Foreground" Value="#F0EBDD" />
+            <Setter Property="Padding" Value="14,10" />
+            <Setter Property="MinHeight" Value="42" />
             <Setter Property="HorizontalAlignment" Value="Stretch" />
             <Setter Property="HorizontalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button:pointerover">
+            <Setter Property="Background" Value="#465A49" />
+        </Style>
+        <Style Selector="Button:pressed">
+            <Setter Property="Background" Value="#29372E" />
+        </Style>
+        <Style Selector="Button:disabled">
+            <Setter Property="Background" Value="#252B27" />
+            <Setter Property="Foreground" Value="#777C72" />
+        </Style>
+        <Style Selector="Button.accent">
+            <Setter Property="Background" Value="#8B5929" />
+            <Setter Property="Foreground" Value="#FFF2D4" />
+            <Setter Property="FontWeight" Value="Bold" />
+        </Style>
+        <Style Selector="Button.accent:pointerover">
+            <Setter Property="Background" Value="#A66D34" />
+        </Style>
+        <Style Selector="Button.danger">
+            <Setter Property="Background" Value="#693A32" />
+        </Style>
+        <Style Selector="Button.danger:pointerover">
+            <Setter Property="Background" Value="#82483D" />
+        </Style>
+        <Style Selector="ListBox">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="8,4" />
+            <Setter Property="FontFamily" Value="monospace" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Foreground" Value="#B8D49D" />
+        </Style>
+        <Style Selector="ListBoxItem:pointerover">
+            <Setter Property="Background" Value="#1B2A20" />
+        </Style>
+        <Style Selector="ListBoxItem:selected">
+            <Setter Property="Background" Value="#344B38" />
+            <Setter Property="Foreground" Value="#F2D49B" />
         </Style>
     </Window.Styles>
 
     <DockPanel>
-        <Menu DockPanel.Dock="Top">
+        <Menu DockPanel.Dock="Top" MinHeight="40">
             <MenuItem Header="_File">
                 <MenuItem Header="Create _new image" Command="{Binding CreateImageCommand}" />
                 <MenuItem Header="_Open image" Command="{Binding OpenImageCommand}" />
@@ -40,19 +86,82 @@
                 <MenuItem Header="_Convert IMD image to IMG" Name="ConvertToImgMenuItem" Command="{Binding ConvertImdToImgCommand}" />
             </MenuItem>
         </Menu>
-        <Grid RowDefinitions="auto, *, auto">
-            <StackPanel Grid.Row="0" Orientation="Horizontal"><Label Content="Current disk image: " /><Label Content="{Binding CurrentDiskImage}" /></StackPanel>
-            <Border BorderBrush="Black" BorderThickness="1" Grid.Row="1">
-                <ListBox SelectionMode="Single" ItemsSource="{Binding DiskDirectory}" SelectedIndex="{Binding DirectoryIndex}" />
+
+        <Grid Margin="18" RowDefinitions="Auto,*,Auto">
+            <Border Grid.Row="0"
+                    Background="#202820"
+                    BorderBrush="#3D4A3E"
+                    BorderThickness="1"
+                    CornerRadius="6"
+                    Padding="16">
+                <Grid ColumnDefinitions="*">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="FAIRLIGHT CMI  /  SERIES IIx"
+                                   Foreground="#DCA45A"
+                                   FontSize="11"
+                                   FontWeight="Bold" />
+                        <TextBlock Text="Disk image directory"
+                                   FontSize="21"
+                                   FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding CurrentDiskImage}"
+                                   Foreground="#A9B1A2"
+                                   FontSize="12"
+                                   TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </Grid>
             </Border>
+
+            <Border Grid.Row="1"
+                    Margin="0,14,0,14"
+                    Background="#0D120E"
+                    BorderBrush="#40503F"
+                    BorderThickness="1"
+                    CornerRadius="6"
+                    Padding="10">
+                <DockPanel>
+                    <Grid DockPanel.Dock="Top"
+                          Margin="6,2,6,8"
+                          ColumnDefinitions="*,Auto">
+                        <TextBlock Text="FLOPPY CONTENTS"
+                                   Foreground="#DCA45A"
+                                   FontSize="11"
+                                   FontWeight="Bold" />
+                        <TextBlock Grid.Column="1"
+                                   Text="VC  /  IN  /  RS  /  SQ  /  CO"
+                                   Foreground="#788575"
+                                   FontSize="11" />
+                    </Grid>
+                    <ListBox SelectionMode="Single"
+                             ItemsSource="{Binding DiskDirectory}"
+                             SelectedIndex="{Binding DirectoryIndex}"
+                             ScrollViewer.VerticalScrollBarVisibility="Auto"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled" />
+                </DockPanel>
+            </Border>
+
             <Grid Grid.Row="2" ColumnDefinitions="*,*,*,*">
-                <Button Grid.Column="0" Command="{Binding ImportSampleCommand}" IsEnabled="{Binding IsEnabledControls}" Content="Import" />
-                <Button Grid.Column="1" Command="{Binding ExportSampleCommand}" IsEnabled="{Binding IsEnabledControls}" Content="Export" />
-                <Button Grid.Column="2" Command="{Binding DeleteSampleCommand}" IsEnabled="{Binding IsEnabledControls}" Content="Delete" />
-                <Button Grid.Column="3" Command="{Binding RenameSampleCommand}" IsEnabled="{Binding IsEnabledControls}" Content="Rename" />
+                <Button Grid.Column="0"
+                        Classes="accent"
+                        Command="{Binding ImportSampleCommand}"
+                        IsEnabled="{Binding IsEnabledControls}"
+                        Content="IMPORT" />
+                <Button Grid.Column="1"
+                        Margin="8,0,0,0"
+                        Command="{Binding ExportSampleCommand}"
+                        IsEnabled="{Binding IsEnabledControls}"
+                        Content="EXPORT" />
+                <Button Grid.Column="2"
+                        Margin="8,0,0,0"
+                        Classes="danger"
+                        Command="{Binding DeleteSampleCommand}"
+                        IsEnabled="{Binding IsEnabledControls}"
+                        Content="DELETE" />
+                <Button Grid.Column="3"
+                        Margin="8,0,0,0"
+                        Command="{Binding RenameSampleCommand}"
+                        IsEnabled="{Binding IsEnabledControls}"
+                        Content="RENAME" />
             </Grid>
         </Grid>
     </DockPanel>
-
-
 </Window>

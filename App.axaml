@@ -2,7 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="cmifloppy_linux.App"
              xmlns:local="using:cmifloppy_linux"
-             RequestedThemeVariant="Light">
+             RequestedThemeVariant="Dark">
              <!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
 
     <Application.DataTemplates>
@@ -11,5 +11,20 @@
   
     <Application.Styles>
         <FluentTheme />
+        <Style Selector="Window">
+            <Setter Property="Background" Value="#151A16" />
+            <Setter Property="Foreground" Value="#ECE6D4" />
+        </Style>
+        <Style Selector="Button">
+            <Setter Property="Background" Value="#35443A" />
+            <Setter Property="Foreground" Value="#F0EBDD" />
+            <Setter Property="Padding" Value="12,8" />
+        </Style>
+        <Style Selector="Button:pointerover">
+            <Setter Property="Background" Value="#465A49" />
+        </Style>
+        <Style Selector="Button:pressed">
+            <Setter Property="Background" Value="#29372E" />
+        </Style>
     </Application.Styles>
 </Application>

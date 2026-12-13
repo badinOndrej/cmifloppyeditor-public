@@ -134,16 +134,26 @@ public partial class MainWindowViewModel : ViewModelBase
     /// <param name="message"></param>
     /// <returns></returns>
     public async Task ImportSampleCommand(object? message) {
-        var (path, sampleName) = await _dialogService.ShowOpenSampleDialog();
-        if(path is not null && sampleName is not null) {
+        var path = await _dialogService.ShowOpenSampleDialog();
+        if(path is not null) {
             if(_cmiOsService is not null) {
                 // Check if the WAV file is mono and 8-bit unsigned
                 if(IsMono8BitWav(path)) {
-                    // Import the sample
-                    await _cmiOsService.ImportSample(path, sampleName);
-                    await ListDirectory();
+                    var sampleName = await _dialogService.ShowSampleNameDialog();
+                    if(sampleName is not null) {
+                        await _cmiOsService.ImportSample(path, sampleName);
+                        await ListDirectory();
+                    }
                 } else {
-                    await _dialogService.ShowInvalidWavDialog();
+                    // if the file is not WAV, check if it isa VC, IN, RS, SQ, CO, else show an error dialog
+                    var extension = Path.GetExtension(path).ToLower();
+                    if(extension is ".vc" or ".in" or ".rs" or ".sq" or ".co") {
+                        // Import as file
+                        await _cmiOsService.ImportGeneric(path);
+                        await ListDirectory();
+                    } else {
+                        await _dialogService.ShowInvalidWavDialog();
+                    }
                 }
             }
         }
@@ -170,7 +180,11 @@ public partial class MainWindowViewModel : ViewModelBase
                         }
                     }
                 } else {
-                    await _dialogService.ShowInvalidSampleDialog();
+                    // file is not a sample, will be exported as is by copying out of the disk image
+                    var path = await _dialogService.ShowSaveGenericDialog(sampleName);
+                    if(path is not null) {
+                        await _cmiOsService.ExportGeneric(sampleName, path);
+                    }
                 }
             }
         }

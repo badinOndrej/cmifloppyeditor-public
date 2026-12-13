@@ -171,18 +171,10 @@ public class CmiOsService
         #endif
 
         try {
-            MatchCollection matches;
-            if(OperatingSystem.IsLinux())
-                matches = Regex.Matches(output, @"fnr.*\n-+-\n([A-Za-z0-9\-\s.]*\n){0,100}-+-\n", RegexOptions.Multiline);
-            else
-                matches = Regex.Matches(output, @"fnr.*\r\n-+-\r\n([A-Za-z0-9\-\s.]*\r\n){0,100}-+-\r\n", RegexOptions.Multiline);
+            var matches = Regex.Matches(output, @"fnr.*\r?\n-+\r?\n([^\r\n]*\r?\n)*-+\r?\n", RegexOptions.Multiline);
             if (matches.Count > 0) {
                 string dirstring = matches.Last().Value;
-                string[] dirlines;
-                if(OperatingSystem.IsLinux())
-                    dirlines = dirstring.Split("\n");
-                else
-                    dirlines = dirstring.Split("\r\n");
+                string[] dirlines = Regex.Split(dirstring, @"\r?\n");
                 return dirlines.Skip(2).Take(dirlines.Length - 4).Select(e => new string(e.Trim().TakeLast(11).ToArray()).Replace(" ", "")).ToList();
             }    
             return new();
@@ -208,6 +200,28 @@ public class CmiOsService
         } else {
             await SendCommandAsync($"wav2vc2 {pathToSample} {sampleName}.VC");
         }
+        await Task.Delay(500);
+        #if DEBUG
+            Console.WriteLine(ReadOutput());
+        #endif
+    }
+
+    public async Task ImportGeneric(string pathToFile) {
+        var directory = Path.GetDirectoryName(pathToFile);
+        var fileName = Path.GetFileName(pathToFile);
+        if(string.IsNullOrEmpty(directory) || string.IsNullOrEmpty(fileName)) {
+            throw new ArgumentException("The selected file path must include a directory and file name.", nameof(pathToFile));
+        }
+
+        var localDirectory = Environment.CurrentDirectory;
+        var importDirectory = OperatingSystem.IsLinux() ? "Z:" + directory.Replace("/", "\\") : directory;
+        var restoreDirectory = OperatingSystem.IsLinux() ? "Z:" + localDirectory.Replace("/", "\\") : localDirectory;
+        #if DEBUG
+            Console.WriteLine(importDirectory);
+        #endif
+        await SendCommandAsync($"lchd {importDirectory}");
+        await SendCommandAsync($"import {fileName}");
+        await SendCommandAsync($"lchd {restoreDirectory}");
         await Task.Delay(500);
         #if DEBUG
             Console.WriteLine(ReadOutput());
@@ -249,6 +263,25 @@ public class CmiOsService
         if(exportedFileName.EndsWith(".VC") == false) {
             exportedFileName += ".VC";
         }
+        var runtimePath = Path.Combine(Directory.GetCurrentDirectory(), exportedFileName);
+        if(File.Exists(runtimePath)) {
+            File.Move(runtimePath, pathToSave, true);
+        }
+    }
+
+    public async Task ExportGeneric(string fileName, string pathToSave) {
+        if(OperatingSystem.IsLinux()) {
+            var transposedPathToSave = "Z:" + pathToSave.Replace("/", "\\");
+            await SendCommandAsync($"export {fileName}");
+        } else {
+            await SendCommandAsync($"export {fileName}");
+        }
+        await Task.Delay(500);
+        #if DEBUG
+            Console.WriteLine(ReadOutput());
+        #endif
+        // file was exported to runtime directory, move it to desired location
+        var exportedFileName = fileName;
         var runtimePath = Path.Combine(Directory.GetCurrentDirectory(), exportedFileName);
         if(File.Exists(runtimePath)) {
             File.Move(runtimePath, pathToSave, true);
